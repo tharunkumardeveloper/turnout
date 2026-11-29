@@ -392,6 +392,10 @@ test('page speed in real browsers: the script on counted pages, its report as th
     await report('nonsense', cookie);
     assert.equal(tracked.length, before, 'only a served visitor\'s sensible numbers count');
 
+    // No paint time (a page that never gave the browser one): its layout shift counts, but it isn't "reported".
+    await report({ lcp: null, cls: 0.01 }, cookie);
+    assert.deepEqual(tracked.slice(before), [{ event: 'cls', identity: id, value: 0.01 }]);
+
     // A bot gets the page without the script and is never counted.
     const bot = await (await fetch(`${base}/`, { headers: { accept: 'text/html', 'user-agent': 'curl/8.0' } })).text();
     assert.equal(bot, '<h1>Hi</h1>');

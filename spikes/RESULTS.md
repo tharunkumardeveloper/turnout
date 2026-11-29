@@ -253,3 +253,5 @@ server_error: no events in either release
 lcp_ms: v2 830.6 (n=491), control 0.0 (n=509): no LCP entry from any 0.29.1 visit
 vitals_reported: 1.000 both (counts the cls report; see docs/FINDING_MEMOS.md)
 ```
+
+Memos 26.11.1 → 26.11.2, all 1,000 visits, Flagsmith at 15:24:56: `lcp_ms` v2 1602.7 (n=471), control 1584.9 (n=529), lift 1.1% (−4% to +6%); `doc_latency_ms` 6.3 vs 6.1, lift 2.0% (−5% to +9%); `vitals_reported` 1.000 both; no server errors.

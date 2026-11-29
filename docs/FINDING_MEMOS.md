@@ -10,18 +10,18 @@ The 26.11.2 release notes link [usememos/memos#6595](https://github.com/usememos
 
 **The claim, checked directly first** (one `curl` each, no Turnout): listing 16 memos took 206 ms on 26.11.1 and 52 ms on 26.11.2; listing all 200 took 1.69 s and 0.16 s. The server-side speed-up is real and large.
 
-**Flagsmith's verdict** on 867 visits (414 on 26.11.2, 453 on 26.11.1), as of 14:42:48 UTC:
+**Flagsmith's verdict** on 1,000 visits (471 on 26.11.2, 529 on 26.11.1), as of 15:24:56 UTC:
 
 | Measured | 26.11.1 | 26.11.2 | Flagsmith's verdict |
 |---|---|---|---|
-| **Largest contentful paint** (main content shown, in Chrome) | 1,597.4 ms | 1,598.3 ms | **No difference**: +0.1% (interval −5% to +5%) |
-| Server response for the page itself (the app shell) | 6.0 ms | 6.2 ms | no difference (+4.1%, −3% to +12%) |
+| **Largest contentful paint** (main content shown, in Chrome) | 1,584.9 ms | 1,602.7 ms | **No difference**: +1.1% (interval −4% to +6%) |
+| Server response for the page itself (the app shell) | 6.1 ms | 6.3 ms | no difference (+2.0%, −5% to +9%) |
 | Server errors | 0 | 0 | none |
-| Visits whose browser reported page speed | 99.8% | 99.5% | about equal, so the comparison is fair |
+| Visits whose browser reported page speed | 100% | 100% | equal, so the comparison is fair |
 
 **What it says:** the parser fix makes the list call about 4× faster, but visitors to the Explore page don't see their main content any sooner: both releases paint it at the same 1.6 s. In this setup, whatever the page waits for before its largest paint isn't the list call. A team upgrading for "faster lists" would get a faster API (useful for API clients and big months on the calendar) but not a faster-looking Explore page.
 
-**Limits:** 867 of the planned 1,000 visits (the deadline); one page; one machine; `doc_latency_ms` measures only the single-page app's HTML shell, not its API calls, so Turnout's proxy-side metric can't see the API speed-up directly. Largest contentful paint is the visitor-facing measure, and it didn't move.
+**Limits:** one page; one machine; `doc_latency_ms` measures only the single-page app's HTML shell, not its API calls, so Turnout's proxy-side metric can't see the API speed-up directly. Largest contentful paint is the visitor-facing measure, and it didn't move.
 
 ## Memos 0.29.1 → 0.30.0: "Faster feeds and Explore": not settled, and a Turnout bug it found
 

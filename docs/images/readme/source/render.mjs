@@ -119,16 +119,16 @@ function how(t) {
 // ---- the numbers ------------------------------------------------------------------------------------------------
 function numbers(t) {
   const cards = [
+    ['4', 'release-note claims checked', 'Gitea and Memos: servers faster, pages no sooner'],
     ['105 / 111', 'blind rounds decided right', 'hidden true rates, graded after'],
     ['14 → 1', 'bad releases shipped', 'a 95% rule alone vs Turnout'],
     ['0 / 68,141', 'events lost under load', 'counted in Flagsmith’s own table'],
-    ['39 / 53', 'public GitHub repos', 'built, tested and shipped from a link'],
   ];
   return `<style>${base(t)}
     .frame { width: 1280px; padding: 24px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
     .c { background: ${t.card}; border: 1px solid ${t.line}; border-radius: 16px; padding: 20px 22px; }
     .big { font-size: 38px; font-weight: 800; letter-spacing: -0.02em; color: ${t.accent}; }
-    .c:nth-child(2) .big { color: ${t.b}; }
+    .c:nth-child(3) .big { color: ${t.b}; }
     .what { margin-top: 4px; font-size: 17px; font-weight: 700; }
     .how { margin-top: 4px; font-size: 14px; color: ${t.soft}; }
   </style>
@@ -285,7 +285,7 @@ function upstream(t) {
   <div class="frame" id="shot">${cards.map(([id, h, p, tag]) => `<div class="c"><div class="top"><span class="id"><img src="${flagsmith}" alt="">${id}</span><span class="tag">${tag}</span></div><h3>${h}</h3><p>${p}</p></div>`).join('')}</div>`;
 }
 
-const b = await chromium.launch();
+const b = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
 for (const [name, fn] of Object.entries({ header, how, numbers, stack, features, loop, compare, upstream })) {
   for (const theme of ['light', 'dark']) {
     const p = await b.newPage({ viewport: { width: 1400, height: 900 }, deviceScaleFactor: 2 });

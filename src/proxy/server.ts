@@ -443,7 +443,10 @@ export function createProxy(opts: Options): http.Server {
         report = parseVitals(JSON.parse(text));
       } catch {}
       if (served && report && identity) {
-        track(VITALS_REPORTED, identity); // who reported: the means count everyone else as 0 (config.ts)
+        // Who reported: the means count everyone else as 0 (config.ts). With the lcp_ms guardrail, a report without a
+        // paint time doesn't count: a release whose pages never give the browser one (Memos 0.29.1,
+        // docs/FINDING_MEMOS.md) would otherwise look as measured as the other while its lcp_ms mean sat at 0.
+        if (report.lcp !== null || !config.guardrails.includes('lcp_ms')) track(VITALS_REPORTED, identity);
         if (report.lcp !== null && config.guardrails.includes('lcp_ms')) track('lcp_ms', identity, report.lcp);
         if (report.cls !== null && config.guardrails.includes('cls')) track('cls', identity, report.cls);
       }

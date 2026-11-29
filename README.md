@@ -20,7 +20,7 @@ A Flagsmith experiment normally lives in your app's code: `getExperimentFlag` an
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/readme/numbers-light.png">
-  <img src="docs/images/readme/numbers-dark.png" width="100%" alt="105 of 111 blind rounds decided right. 14 bad releases shipped by a 95% rule alone, 1 by Turnout. 0 of 68,141 events lost under load. 39 of 53 public GitHub repos built, tested and shipped from a link.">
+  <img src="docs/images/readme/numbers-dark.png" width="100%" alt="4 release-note speed claims checked on Gitea and Memos: servers faster, pages no sooner. 105 of 111 blind rounds decided right. 14 bad releases shipped by a 95% rule alone, 1 by Turnout. 0 of 68,141 events lost under load.">
 </picture>
 
 ## Track 03 at a glance
@@ -159,7 +159,7 @@ Self-hosted teams' recurring question is "should we take the new release?" Turno
 |---|---|---|---|---|
 | Gitea | 1.27.3 → 28.0.0 | Faster repo page ([#39332](https://github.com/go-gitea/gitea/pull/39332)) | Server responds **13.8% faster** (100% sure); main content **no sooner** (+5.5%, −3% to +14%) | [FINDING_GITEA.md](docs/FINDING_GITEA.md) |
 | Gitea | 28.2.0 → 28.3.0 | Faster issue list ([#40114](https://github.com/go-gitea/gitea/pull/40114)): 303 → 53 ms on MySQL | Server responds **12.2% faster** (99%), but 4.6 ms on a small SQLite instance; main content **no sooner** (−0.2%, ±4%) | [FINDING_GITEA_ISSUES.md](docs/FINDING_GITEA_ISSUES.md) |
-| Memos | 26.11.1 → 26.11.2 | Long memos parse faster when listed ([#6595](https://github.com/usememos/memos/pull/6595)) | The list call is 4× faster (206 → 52 ms), but visitors' main content appears **no sooner** (1,597 vs 1,598 ms, ±5%) | [FINDING_MEMOS.md](docs/FINDING_MEMOS.md) |
+| Memos | 26.11.1 → 26.11.2 | Long memos parse faster when listed ([#6595](https://github.com/usememos/memos/pull/6595)) | The list call is 4× faster (206 → 52 ms), but visitors' main content appears **no sooner** (1,585 vs 1,603 ms, −4% to +6%) | [FINDING_MEMOS.md](docs/FINDING_MEMOS.md) |
 | Memos | 0.29.1 → 0.30.0 | Faster feeds and Explore | **Not settled.** Page shell −4.8% (−17% to +7%); 0.29.1 never reports a main-content paint, so that can't be compared. The first run's "0.30.0 loses on errors" was a Turnout bug (a visitor leaving counted as a server error), fixed and rerun: 0 errors on both | [FINDING_MEMOS.md](docs/FINDING_MEMOS.md) |
 
 **The pattern so far:** where a server-side speed-up could be measured, it was real, and in none of the three releases where it could be compared did the page's main content reach visitors sooner. That's the gap between a release note and what users notice, and it's what Flagsmith measures here.
