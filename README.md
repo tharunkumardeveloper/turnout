@@ -14,6 +14,8 @@
 
 </div>
 
+**Test the next release of a self-hosted app on real visitors before you upgrade.** Turnout runs both versions behind one URL, your self-hosted Flagsmith picks the winner, and Ship is the upgrade. Four release-note speed claims from Gitea and Memos, checked this way: [Release claims, checked](#release-claims-checked).
+
 A Flagsmith experiment normally lives in your app's code: `getExperimentFlag` and `trackEvent` at every touchpoint. That works for one button, not for *"is our redesign, or release 1.5, better than what's live?"* **Turnout puts the experiment at the front door instead:** two versions of your site behind one URL, a Flagsmith flag routing each visitor, plain HTTP turned into Flagsmith events, and Flagsmith Experimentation deciding the winner. Ship or Revert is one flag change. Your app never changes, in any language.
 
 <picture>
@@ -149,7 +151,18 @@ Also the Admin API (everything is created automatically) and Code References. Ev
 
 ## Proof
 
-**A real release, measured.** Gitea 28.0.0's release notes promise a faster repo page. Turnout ran 1.27.3 and 28.0.0 side by side with 940 real headless-Chrome visits and let Flagsmith decide: the server answers **13.8% faster** (100% sure), but the page's main content appears **no sooner** (+5.5%, interval −3% to +14%). [Method and raw numbers](docs/FINDING_GITEA.md).
+### Release claims, checked
+
+Self-hosted teams' recurring question is "should we take the new release?" Turnout answers it the same way for any app: both versions behind one URL, real headless-Chrome visits, and Flagsmith Experimentation's verdict, reported as it stands. Ship is the upgrade; Revert is staying put. Every run is listed, including the ones that settled nothing.
+
+| App | Versions | Release-note claim | Flagsmith's verdict | Write-up |
+|---|---|---|---|---|
+| Gitea | 1.27.3 → 28.0.0 | Faster repo page ([#39332](https://github.com/go-gitea/gitea/pull/39332)) | Server responds **13.8% faster** (100% sure); main content **no sooner** (+5.5%, −3% to +14%) | [FINDING_GITEA.md](docs/FINDING_GITEA.md) |
+| Gitea | 28.2.0 → 28.3.0 | Faster issue list ([#40114](https://github.com/go-gitea/gitea/pull/40114)): 303 → 53 ms on MySQL | Server responds **12.2% faster** (99%), but 4.6 ms on a small SQLite instance; main content **no sooner** (−0.2%, ±4%) | [FINDING_GITEA_ISSUES.md](docs/FINDING_GITEA_ISSUES.md) |
+| Memos | 26.11.1 → 26.11.2 | Long memos parse faster when listed ([#6595](https://github.com/usememos/memos/pull/6595)) | The list call is 4× faster (206 → 52 ms), but visitors' main content appears **no sooner** (1,597 vs 1,598 ms, ±5%) | [FINDING_MEMOS.md](docs/FINDING_MEMOS.md) |
+| Memos | 0.29.1 → 0.30.0 | Faster feeds and Explore | **No verdict.** The run exposed a Turnout bug: a visitor leaving mid-request counted as a server error. Fixed, with a regression test; a rerun is pending | [FINDING_MEMOS.md](docs/FINDING_MEMOS.md) |
+
+**The pattern so far:** each release's server-side speed-up is real, and in none of them did the page's main content reach visitors sooner. That's the gap between a release note and what users notice, and it's what Flagsmith measures here.
 
 **Flagsmith's calls, graded.** In 111 blind rounds on the live demo (true rates drawn at random and hidden), Flagsmith called 36 of 38 real differences, never in the wrong direction, and made 2 false calls in 28 rounds with no difference. Shipping whenever Flagsmith was 95% sure would have shipped 14 bad releases, 13 of them the 1.6 build slowed on purpose, which a rule reading only orders can't see. Turnout's interval and page-speed checks shipped 1. [The write-up](docs/BLIND_ROUNDS.md).
 

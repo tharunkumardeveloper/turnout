@@ -352,6 +352,7 @@ export function createProxy(opts: Options): http.Server {
     const open = () => client.request(url, { method, headers: upstreamHeaders, timeout: upstreamTimeoutMs, lookup: upstreamLookup }, onResponse);
     let upstreamReq = open();
     let retried = false;
+    let visitorLeft = false; // set when the visitor goes away before the answer is complete
     const wire = (r: http.ClientRequest) => {
       r.on('timeout', () => {
         timedOut = true;
@@ -368,6 +369,13 @@ export function createProxy(opts: Options): http.Server {
           upstreamReq.end();
           return;
         }
+        // The visitor left first (a closed tab, a page navigated away mid-request): the proxy cut the request itself,
+        // so the app didn't fail. Record nothing; counting it as a 502 blamed the slower version for its visitors
+        // leaving (found running Memos 0.29.1 against 0.30.0, docs/FINDING_MEMOS.md).
+        if (visitorLeft) {
+          done = true;
+          return;
+        }
         const status = timedOut ? 504 : 502;
         if (!res.headersSent) {
           if (debugging) res.setHeader('x-turnout-release', release); // which version failed, for Turnout's checks
@@ -381,9 +389,15 @@ export function createProxy(opts: Options): http.Server {
     wire(upstreamReq);
     // The visitor went away: stop the app's work too.
     res.on('close', () => {
-      if (!res.writableFinished) upstreamReq.destroy();
+      if (!res.writableFinished) {
+        visitorLeft = true;
+        upstreamReq.destroy();
+      }
     });
-    req.on('aborted', () => upstreamReq.destroy());
+    req.on('aborted', () => {
+      visitorLeft = true;
+      upstreamReq.destroy();
+    });
     req.pipe(upstreamReq);
   };
 

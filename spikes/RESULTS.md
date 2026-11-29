@@ -222,3 +222,25 @@ SDK-only reproduction, no Turnout: [`sdk-buffer-repro/repro.mjs`](sdk-buffer-rep
 | 9.5.0 (latest) | 150 × 60 | 10 s | default, default | 9,000 | 6,471 | **2,529 (28.1%)** | 2,529 |
 
 While one batch is in flight, a full buffer drops its oldest events, reported only as a log warning; a bigger buffer only makes each batch bigger, until Flagsmith refuses it whole. Turnout's hold-back (its own events wait while the SDK's buffer is nearly full) is why the live demo's load runs above lost nothing. Reported upstream: [flagsmith-nodejs-client#330](https://github.com/Flagsmith/flagsmith-nodejs-client/issues/330), fix PR [#331](https://github.com/Flagsmith/flagsmith-nodejs-client/pull/331).
+
+## Release claims: Gitea 28.2.0 → 28.3.0, Memos 26.11.1 → 26.11.2 and 0.29.1 → 0.30.0 (29 Nov, 13:00–14:43 UTC)
+
+Gitea issue list, 1,000 visits to `/demo/demo/issues`, 4,240 issues each, `--latency 50`, Flagsmith at 14:26:05:
+
+```text
+doc_latency_ms (mean per exposed identity, down): v2 33.2 (n=506), control 37.8 (n=494)
+  v2: lift -12.2% (interval −23% to −2%), chance to win 99.0%
+lcp_ms (mean per exposed identity, down): v2 314.8 (n=506), control 315.4 (n=494)
+  v2: lift -0.2% (interval −4% to +4%), chance to win 54.2%
+server_error: no events in either release; vitals_reported 1.000 both
+```
+
+Memos 26.11.1 → 26.11.2, 867 visits to `/explore`, 200 long memos each, Flagsmith at 14:42:48 (direct `curl`: list 16 = 206 vs 52 ms, list 200 = 1.69 vs 0.16 s):
+
+```text
+doc_latency_ms: v2 6.2 (n=414), control 6.0 (n=453); lift 4.1% (−3% to +12%), chance to win 14.1%
+lcp_ms: v2 1598.3 (n=414), control 1597.4 (n=453); lift 0.1% (−5% to +5%), chance to win 49.0%
+server_error: no events in either release; vitals_reported 0.995 / 0.998
+```
+
+Memos 0.29.1 → 0.30.0, 1,000 visits to `/explore`, Flagsmith at 14:03:49: server_error v2 0.2 vs 0.0, all 502s on API calls cut when the visit closed (221 on v2, 10 on v1). Not app errors: the proxy recorded its own cancellation as a 502, fixed in `src/proxy/server.ts`. `lcp_ms` was 0 for every 0.29.1 visit. No verdict. Write-ups: [docs/FINDING_GITEA_ISSUES.md](../docs/FINDING_GITEA_ISSUES.md), [docs/FINDING_MEMOS.md](../docs/FINDING_MEMOS.md).

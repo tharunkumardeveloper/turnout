@@ -106,6 +106,27 @@ test('a first request records no exposure and no events; the cookie round-trip d
   assert.ok(flags.tracked.length > before.tracked);
 });
 
+test('a visitor who leaves mid-request is not a server error', async () => {
+  const id = 'dddddddd-dddd-4ddd-8ddd-dddddddddddd';
+  const ctrl = new AbortController();
+  const pending = fetch(`${base}/slow`, { method: 'POST', body: '{}', signal: ctrl.signal, headers: { cookie: `${ID_COOKIE}=${id}` } }).catch(() => {});
+  await new Promise((r) => setTimeout(r, 60));
+  ctrl.abort();
+  await pending;
+  await new Promise((r) => setTimeout(r, 400)); // past the 300 ms upstream timeout, so a 504 would show too
+  await settle(flags);
+  assert.deepEqual(flags.tracked.filter((t) => t === `server_error:${id}`), [], 'the visitor left; the app did not fail');
+});
+
+test('an app that never answers is still a server error', async () => {
+  const id = 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee';
+  const res = await fetch(`${base}/slow`, { method: 'POST', body: '{}', headers: { cookie: `${ID_COOKIE}=${id}` } });
+  assert.equal(res.status, 504);
+  await res.text();
+  await settle(flags);
+  assert.ok(flags.tracked.includes(`server_error:${id}`));
+});
+
 test('HEAD records no exposure', async () => {
   const id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
   await fetch(`${base}/`, { method: 'HEAD', headers: { accept: 'text/html', cookie: `${ID_COOKIE}=${id}` } });
