@@ -23,12 +23,24 @@ The 26.11.2 release notes link [usememos/memos#6595](https://github.com/usememos
 
 **Limits:** 867 of the planned 1,000 visits (the deadline); one page; one machine; `doc_latency_ms` measures only the single-page app's HTML shell, not its API calls, so Turnout's proxy-side metric can't see the API speed-up directly. Largest contentful paint is the visitor-facing measure, and it didn't move.
 
-## Memos 0.29.1 → 0.30.0: "Faster feeds and Explore": no verdict, and a Turnout bug
+## Memos 0.29.1 → 0.30.0: "Faster feeds and Explore": not settled, and a Turnout bug it found
 
-**Setup:** `neosmemo/memos:0.29.1` on :3301 and `:0.30.0` on :3302, 500 identical public memos with Markdown, `MEMOS_INSTANCE_URL` set on both (0.30.0 refuses anonymous reads without it), 1,000 visits to `/explore`.
+**Setup:** `neosmemo/memos:0.29.1` on :3301 and `:0.30.0` on :3302, 500 identical public memos with Markdown, `MEMOS_INSTANCE_URL` set on both (0.30.0 refuses anonymous reads without it), visits to `/explore`.
 
-**What Flagsmith reported:** 0.30.0 losing on server errors (0.2 per visitor against 0.0) and its page shell 16% slower (interval +0% to +32%). Turnout recommended Revert.
+### First run: a wrong verdict, caused by Turnout
 
-**Why that verdict is wrong:** Memos logged no errors and never restarted. The 502s (221 on 0.30.0, 10 on 0.29.1) were all on API calls still in flight when each visit closed its tab after one second. Turnout's proxy cancelled the request to the app when the visitor left, and its error handler then recorded that cancellation as a 502 server error. The release that keeps loading longer gets blamed for its visitors leaving. **That's a Turnout bug, fixed in this commit** ([`src/proxy/server.ts`](../src/proxy/server.ts): a request the visitor abandoned now records nothing), with a regression test that fails on the old code ([`test/proxy-hardening.test.ts`](../test/proxy-hardening.test.ts), "a visitor who leaves mid-request is not a server error"). The Gitea issues and Memos 26.11 runs above used the fixed proxy.
+Flagsmith reported 0.30.0 losing on server errors (0.2 per visitor against 0.0), and Turnout recommended Revert. Memos logged no errors and never restarted. The 502s (221 on 0.30.0, 10 on 0.29.1) were all on API calls still in flight when each visit closed its tab after one second. Turnout's proxy cancelled the request to the app when the visitor left, and its error handler then recorded that cancellation as a 502 server error, blaming the release that keeps loading longer for its visitors leaving. **Fixed** in [`src/proxy/server.ts`](../src/proxy/server.ts) (a request the visitor abandoned now records nothing), with a regression test that fails on the old code ([`test/proxy-hardening.test.ts`](../test/proxy-hardening.test.ts), "a visitor who leaves mid-request is not a server error").
 
-**Also unusable:** 0.29.1 reported a largest contentful paint of 0 for every visit, so there is no page-speed comparison either. This run settles nothing about 0.30.0's claim; it needs a rerun on the fixed proxy.
+### Rerun on the fixed proxy: a fresh experiment, 1,000 visits
+
+491 on 0.30.0, 509 on 0.29.1, Flagsmith at 15:02:28 UTC:
+
+| Measured | 0.29.1 | 0.30.0 | Flagsmith's verdict |
+|---|---|---|---|
+| Server errors | 0 | 0 | none in either release: the first run's errors were all the bug |
+| Server response for the page (the app shell) | 7.5 ms | 7.1 ms | **Not settled**: −4.8% (interval −17% to +7%), 78% chance to be better. Settling a difference this size would take about 3,200 visits per version |
+| Largest contentful paint (in Chrome) | none recorded | 830.6 ms | **Can't be compared**: Chrome recorded no largest-contentful-paint entry for any 0.29.1 visit |
+
+**What it says:** nothing yet about the claim. The speed-up the release notes describe is in the feed's rendering, which largest contentful paint would show, and 0.29.1 gives Chrome nothing to record in the one second each visit lasts. A longer visit, or a timing the page reports itself, would be needed.
+
+**A second gap in Turnout this exposed:** `vitals_reported`, the check that both versions report page speed about as often, counted these 0.29.1 visits as reporting because their layout-shift number arrived, though their paint time didn't. It should require the paint time too. Not fixed yet.

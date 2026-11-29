@@ -244,3 +244,12 @@ server_error: no events in either release; vitals_reported 0.995 / 0.998
 ```
 
 Memos 0.29.1 → 0.30.0, 1,000 visits to `/explore`, Flagsmith at 14:03:49: server_error v2 0.2 vs 0.0, all 502s on API calls cut when the visit closed (221 on v2, 10 on v1). Not app errors: the proxy recorded its own cancellation as a 502, fixed in `src/proxy/server.ts`. `lcp_ms` was 0 for every 0.29.1 visit. No verdict. Write-ups: [docs/FINDING_GITEA_ISSUES.md](../docs/FINDING_GITEA_ISSUES.md), [docs/FINDING_MEMOS.md](../docs/FINDING_MEMOS.md).
+
+Memos 0.29.1 → 0.30.0 rerun on the fixed proxy, fresh experiment, 1,000 visits to `/explore` (14:50–15:02), Flagsmith at 15:02:28:
+
+```text
+doc_latency_ms: v2 7.1 (n=491), control 7.5 (n=509); lift -4.8% (−17% to +7%), chance to win 78.1%
+server_error: no events in either release
+lcp_ms: v2 830.6 (n=491), control 0.0 (n=509): no LCP entry from any 0.29.1 visit
+vitals_reported: 1.000 both (counts the cls report; see docs/FINDING_MEMOS.md)
+```
